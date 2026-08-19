@@ -35,6 +35,15 @@ def run_pipeline(config_path="config/config.yaml", max_images=None, batch_size=3
     Optimized for high GPU utilization via batched PyTorch DataLoader, in-VRAM metric calculations,
     and asynchronous multithreaded I/O image saving.
     """
+    # Import and run scale normalization & visualization
+    from src.scale_normalization import main as run_scale_normalization
+    from src.visualize_scale_normalization import generate_visual_verification
+    
+    print("Running scale normalization preprocessing...")
+    run_scale_normalization()
+    print("Generating scale normalization visualizations...")
+    generate_visual_verification()
+
     config = load_config(config_path)
     
     # 1. Enable PyTorch CUDA optimizations
@@ -50,7 +59,9 @@ def run_pipeline(config_path="config/config.yaml", max_images=None, batch_size=3
     print(f"=======================================================\n")
     
     # Extract paths
-    raw_dir = config['paths']['raw_dir']
+    raw_dir = "data/processed/patches_color_normalization/color_normalization"
+    if not os.path.exists(raw_dir):
+        raw_dir = config['paths']['raw_dir']
     processed_dir = config['paths']['processed_dir']
     results_dir = config['paths']['results_dir']
     
